@@ -1,6 +1,6 @@
 // API Service for Creator Dashboard (SQLite Auth + Multi-Module Analytics)
 const host = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : '127.0.0.1';
-export const API_ROOT = import.meta.env.VITE_API_URL || `http://${host}:8000`;
+export const API_ROOT = (import.meta.env.VITE_API_URL || `http://${host}:8000`).replace(/\/+$/, '');
 const API_BASE = `${API_ROOT}/api`;
 
 const TOKEN_KEY = 'creator_dashboard_token';
