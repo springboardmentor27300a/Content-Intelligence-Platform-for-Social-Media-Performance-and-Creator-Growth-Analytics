@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: creatoriq
+      POSTGRES_USER: creatoriq
+      POSTGRES_PASSWORD: creatoriq
+    ports:
+      - "5433:5432"
+    volumes:
+      - creatoriq_presentation_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U creatoriq -d creatoriq"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  creatoriq_presentation_data:
