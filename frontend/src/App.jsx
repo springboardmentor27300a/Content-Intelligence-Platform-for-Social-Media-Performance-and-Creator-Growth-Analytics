@@ -9,8 +9,6 @@ import OverviewTab from './pages/OverviewTab';
 import AgencyHubTab from './pages/AgencyHubTab';
 import MarketingHubTab from './pages/MarketingHubTab';
 import AdminConsoleTab from './pages/AdminConsoleTab';
-import AudienceTab from './pages/AudienceTab';
-import GrowthTrendsTab from './pages/GrowthTrendsTab';
 import RevenueTab from './pages/RevenueTab';
 import SocialSyncTab from './pages/SocialSyncTab';
 import BillingApiAccessTab from './pages/BillingApiAccessTab';
@@ -726,24 +724,6 @@ export default function App() {
               onCloseUserPlan={handleAdminClosePlan}
               onApproveRequest={handleAdminApproveRequest}
               onRejectRequest={handleAdminRejectRequest}
-            />
-          )}
-
-          {activeTab === 'audience' && (
-            <AudienceTab
-              demographics={demographics}
-              overview={audienceOverview}
-              growthVelocity={growthVelocity}
-            />
-          )}
-
-          {activeTab === 'trends' && (
-            <GrowthTrendsTab
-              hashtags={hashtags}
-              viralRadar={viralRadar}
-              forecastData={forecastData}
-              forecastDays={forecastDays}
-              onChangeForecastDays={handleChangeForecastDays}
             />
           )}
 

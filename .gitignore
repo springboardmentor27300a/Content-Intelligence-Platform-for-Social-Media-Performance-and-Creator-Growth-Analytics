@@ -12,3 +12,4 @@ venv/
 .DS_Store
 .env
 *.log
+Start_CreatorIQ.command

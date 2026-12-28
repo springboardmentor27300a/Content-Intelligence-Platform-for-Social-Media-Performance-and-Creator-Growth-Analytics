@@ -5,9 +5,6 @@ from app.routers import (
     auth_router,
     billing_router,
     analytics_router,
-    content_router,
-    audience_router,
-    trends_router,
     revenue_router,
     social_router,
     notifications_router,
@@ -37,9 +34,6 @@ app.include_router(auth_router.legacy_auth_router, prefix=settings.API_V1_STR)
 app.include_router(auth_router.router, prefix=settings.API_V1_STR)
 app.include_router(billing_router.router, prefix=settings.API_V1_STR)
 app.include_router(analytics_router.router, prefix=settings.API_V1_STR)
-app.include_router(content_router.router, prefix=settings.API_V1_STR)
-app.include_router(audience_router.router, prefix=settings.API_V1_STR)
-app.include_router(trends_router.router, prefix=settings.API_V1_STR)
 app.include_router(revenue_router.router, prefix=settings.API_V1_STR)
 app.include_router(social_router.router, prefix=settings.API_V1_STR)
 app.include_router(notifications_router.router, prefix=settings.API_V1_STR)
