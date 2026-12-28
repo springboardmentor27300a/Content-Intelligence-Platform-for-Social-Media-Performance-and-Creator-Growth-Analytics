@@ -1,0 +1,146 @@
+version: '3.8'
+
+services:
+  # Primary Relational Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: creatoriq-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-creatoriq}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Secondary Raw/Document Database
+  mongo:
+    image: mongo:6.0
+    container_name: creatoriq-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # In-Memory Cache & Message Broker
+  redis:
+    image: redis:7-alpine
+    container_name: creatoriq-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # FastAPI Backend Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: creatoriq-backend
+    restart: always
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/creatoriq
+      MONGODB_URL: mongodb://mongo:27017
+      MONGODB_DB_NAME: creatoriq
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      SECRET_KEY: ${SECRET_KEY:-creatoriq-super-secret-jwt-signing-key-for-milestone-1-production}
+      SANDBOX_MODE: ${SANDBOX_MODE:-true}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      INSTAGRAM_ACCESS_TOKEN: ${INSTAGRAM_ACCESS_TOKEN:-}
+      TIKTOK_ACCESS_TOKEN: ${TIKTOK_ACCESS_TOKEN:-}
+      FACEBOOK_ACCESS_TOKEN: ${FACEBOOK_ACCESS_TOKEN:-}
+      X_ADAPTER_MODE: ${X_ADAPTER_MODE:-mock}
+      X_BEARER_TOKEN: ${X_BEARER_TOKEN:-mock_x_token}
+      TWITTER_BEARER_TOKEN: ${TWITTER_BEARER_TOKEN:-}
+      LINKEDIN_ACCESS_TOKEN: ${LINKEDIN_ACCESS_TOKEN:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_started
+      redis:
+        condition: service_started
+
+  # Celery Asynchronous Ingestion Worker
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: creatoriq-celery-worker
+    restart: always
+    command: celery -A app.worker.celery_app.celery_app worker --loglevel=info
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/creatoriq
+      MONGODB_URL: mongodb://mongo:27017
+      MONGODB_DB_NAME: creatoriq
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      SECRET_KEY: ${SECRET_KEY:-creatoriq-super-secret-jwt-signing-key-for-milestone-1-production}
+      SANDBOX_MODE: ${SANDBOX_MODE:-true}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      INSTAGRAM_ACCESS_TOKEN: ${INSTAGRAM_ACCESS_TOKEN:-}
+      TIKTOK_ACCESS_TOKEN: ${TIKTOK_ACCESS_TOKEN:-}
+      FACEBOOK_ACCESS_TOKEN: ${FACEBOOK_ACCESS_TOKEN:-}
+      X_ADAPTER_MODE: ${X_ADAPTER_MODE:-mock}
+      X_BEARER_TOKEN: ${X_BEARER_TOKEN:-mock_x_token}
+      TWITTER_BEARER_TOKEN: ${TWITTER_BEARER_TOKEN:-}
+      LINKEDIN_ACCESS_TOKEN: ${LINKEDIN_ACCESS_TOKEN:-}
+    depends_on:
+      backend:
+        condition: service_started
+      redis:
+        condition: service_started
+
+  # Celery Beat Periodic Scheduler (hourly multi-platform sync & cache warming)
+  celery_beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: creatoriq-celery-beat
+    restart: always
+    command: celery -A app.worker.celery_app.celery_app beat --loglevel=info
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/creatoriq
+      MONGODB_URL: mongodb://mongo:27017
+      MONGODB_DB_NAME: creatoriq
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      SECRET_KEY: ${SECRET_KEY:-creatoriq-super-secret-jwt-signing-key-for-milestone-1-production}
+      SANDBOX_MODE: ${SANDBOX_MODE:-true}
+    depends_on:
+      backend:
+        condition: service_started
+      redis:
+        condition: service_started
+
+  # React + Tailwind Frontend Service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: creatoriq-frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  mongo_data:
+  redis_data:
