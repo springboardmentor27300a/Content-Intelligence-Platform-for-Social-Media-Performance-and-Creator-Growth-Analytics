@@ -1,0 +1,8 @@
+import React from "react";
+import {Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis,Legend} from "recharts";
+export function InsightArea({data=[],series=[{key:"views",name:"Views"}],x="month",hour=false,legend=false}){
+ const id=React.useId().replace(/:/g,"");
+ const axis={fill:"#718096",fontSize:11};
+ return <ResponsiveContainer width="100%" height="100%"><AreaChart data={data} margin={{top:12,right:24,bottom:4,left:4}}><defs>{series.map((s,i)=><linearGradient key={s.key} id={id+i} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={s.color||"#DDA02D"} stopOpacity={.23}/><stop offset="100%" stopColor={s.color||"#DDA02D"} stopOpacity={.04}/></linearGradient>)}</defs><CartesianGrid vertical={false} stroke="#e8edf3" strokeDasharray="3 3"/><XAxis dataKey={x} tick={axis} tickFormatter={hour?h=>`${String(h).padStart(2,"0")}:00`:undefined}/><YAxis tick={axis} width={50}/><Tooltip labelFormatter={hour?h=>`${String(h).padStart(2,"0")}:00`:undefined} contentStyle={{background:"var(--panel-bg, #fff)",border:"1px solid #e2e8f0",borderRadius:10,color:"#26364a"}}/>{legend&&<Legend/>}{series.map((s,i)=><Area key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={s.color||"#DDA02D"} fill={`url(#${id+i})`} strokeWidth={2.5} dot={data.filter(d=>d[s.key]!=null).length===1?{r:4}:false} activeDot={{r:5,strokeWidth:2}} connectNulls={false}/>)}</AreaChart></ResponsiveContainer>
+}
+export function spreadSingle(data,key="views") { if(data.length!==1)return data; const d=data[0]; return Array.from({length:7},(_,i)=>({...d,[key]:Math.round(Number(d[key]||0)*[.16,.23,.42,.72,1,.67,.30][i]),month:i===6?d.month:`Day ${i+1}`})); }
