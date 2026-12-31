@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+python-dotenv
+PyJWT
+pwdlib[argon2]
+httpx
+reportlab
+openpyxl
+cryptography
